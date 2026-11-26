@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Reindeer Games 2.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --cream: #fbf4e3;
+        --cream-2: #f4ead2;
+        --paper: #fffdf6;
+        --ink: #2e2418;
+        --ink-soft: #5d4f3a;
+        --green: #1e5c3a;
+        --green-deep: #14402a;
+        --green-soft: #dcead9;
+        --red: #b3232a;
+        --red-deep: #8c1a20;
+        --red-soft: #f7dedb;
+        --gold: #c1912a;
+        --gold-soft: #f3e3b3;
+        --line: #e0d3ae;
+        --shadow: 0 2px 10px rgba(84, 58, 10, 0.12);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --cream: #14231a;
+          --cream-2: #1b2f22;
+          --paper: #1e3325;
+          --ink: #f2ead2;
+          --ink-soft: #cbbd97;
+          --green: #7fc79b;
+          --green-deep: #a8dcbc;
+          --green-soft: #274433;
+          --red: #f0928c;
+          --red-deep: #f5b3ae;
+          --red-soft: #4a2a26;
+          --gold: #e3bc55;
+          --gold-soft: #4d4020;
+          --line: #3d5744;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Nunito", system-ui, sans-serif;
+        background: var(--cream);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      h1, h2, h3 { font-family: "Mountains of Christmas", "Nunito", cursive; line-height: 1.15; margin: 0; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
+      a { color: var(--red); }
+
+      /* ---------- top nav ---------- */
+      .topnav {
+        position: sticky; top: 0; z-index: 40;
+        background: var(--green-deep);
+        border-bottom: 3px solid var(--gold);
+        padding: 0.45rem 0.75rem;
+        display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+      }
+      @media (prefers-color-scheme: dark) { .topnav { background: #0d2015; } }
+      .topnav .brand {
+        font-family: "Mountains of Christmas", cursive; font-weight: 700;
+        color: #f7e9c3; font-size: 1.25rem; margin-right: auto; white-space: nowrap;
+        text-decoration: none; padding: 0.3rem 0.2rem;
+      }
+      .topnav .brand .flake { color: var(--gold-soft); }
+      .navlink {
+        color: #f2ead2; text-decoration: none; font-weight: 700; font-size: 0.95rem;
+        padding: 0.55rem 0.8rem; border-radius: 999px; border: 1.5px solid transparent;
+        min-height: 2.25rem; display: inline-flex; align-items: center;
+      }
+      .navlink:hover { border-color: rgba(243, 227, 179, 0.5); }
+      .navlink.active { background: var(--red); border-color: var(--gold-soft); color: #fff; }
+
+      main { max-width: 1060px; margin: 0 auto; padding: 1.1rem 1rem 3.5rem; }
+
+      /* ---------- generic ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+        border: 2px solid var(--green); background: var(--green); color: #fff;
+        font-weight: 800; border-radius: 999px; padding: 0.55rem 1.15rem;
+        text-decoration: none; font-size: 1rem; min-height: 2.75rem;
+      }
+      .btn:hover { filter: brightness(1.08); }
+      .btn.red { background: var(--red); border-color: var(--red-deep); }
+      .btn.ghost { background: transparent; color: var(--green); }
+      @media (prefers-color-scheme: dark) { .btn.ghost { color: var(--green); } }
+      .btn.gold { background: var(--gold); border-color: #9a741f; color: #2e2418; }
+      .btn.small { min-height: 2.25rem; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
+      .btn:disabled { opacity: 0.55; cursor: wait; }
+      .card {
+        background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .muted { color: var(--ink-soft); }
+      .section-title { font-size: 1.9rem; color: var(--green-deep); margin-bottom: 0.4rem; }
+      .flake { color: var(--gold); }
+
+      /* ---------- loading / error ---------- */
+      .statebox { text-align: center; padding: 4rem 1rem; }
+      .statebox .big { font-size: 3rem; animation: spin 5s linear infinite; display: inline-block; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .statebox .big { animation: none; } }
+
+      /* ---------- welcome ---------- */
+      .hero {
+        text-align: center; padding: 2.2rem 1rem 1.6rem; position: relative; overflow: hidden;
+        background: linear-gradient(180deg, var(--green-deep), var(--green));
+        border-radius: 20px; color: #fdf6dd; border: 3px solid var(--gold);
+      }
+      @media (prefers-color-scheme: dark) { .hero { background: linear-gradient(180deg, #0d2015, #1b3a28); } }
+      .hero h1 { font-size: clamp(2.6rem, 9vw, 4.4rem); color: #fbeec4; text-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+      .hero .sub { font-size: 1.12rem; max-width: 34rem; margin: 0.7rem auto 0; color: #efe3bd; }
+      .hero .cta { display: flex; gap: 0.7rem; justify-content: center; flex-wrap: wrap; margin-top: 1.4rem; }
+      .snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .snow span { position: absolute; top: -8%; color: rgba(255,255,255,0.75); animation: fall linear infinite; }
+      @keyframes fall { to { transform: translateY(120vh) rotate(300deg); } }
+      @media (prefers-reduced-motion: reduce) { .snow span { animation: none; top: 6%; } }
+      .howgrid { display: grid; gap: 1rem; margin-top: 1.6rem; }
+      @media (min-width: 720px) { .howgrid { grid-template-columns: repeat(3, 1fr); } }
+      .howcard { padding: 1.1rem 1.15rem; }
+      .howcard h3 { font-size: 1.45rem; color: var(--red); margin-bottom: 0.3rem; }
+      .howcard .icon { font-size: 1.7rem; }
+      .welcome-note { margin-top: 1.6rem; padding: 1.1rem 1.2rem; }
+      .welcome-note h3 { font-size: 1.5rem; color: var(--green-deep); }
+
+      /* ---------- games list ---------- */
+      .listhead { display: flex; align-items: flex-end; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+      .listhead .spacer { flex: 1; }
+      .gamegrid { display: grid; gap: 1rem; }
+      @media (min-width: 640px) { .gamegrid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 960px) { .gamegrid { grid-template-columns: repeat(3, 1fr); } }
+      .gamecard { padding: 1rem 1.05rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+      .gamecard:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(84, 58, 10, 0.18); }
+      .gamecard h3 { font-size: 1.55rem; color: var(--green-deep); }
+      .gamecard .blurb { color: var(--ink-soft); font-size: 0.97rem; }
+      .meta { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font-size: 0.88rem; font-weight: 700; color: var(--ink-soft); }
+      .meta .vibe { color: var(--red); }
+      .hostline { font-size: 0.9rem; font-weight: 700; }
+      .hostline .who { color: var(--green); }
+      .matline { font-size: 0.88rem; color: var(--ink-soft); font-weight: 700; }
+      .matbar { height: 7px; border-radius: 99px; background: var(--cream-2); overflow: hidden; border: 1px solid var(--line); }
+      .matbar i { display: block; height: 100%; background: var(--gold); }
+      .cardfoot { margin-top: auto; padding-top: 0.5rem; border-top: 1.5px dashed var(--line); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+      .cardfoot .open { font-weight: 800; color: var(--red); font-size: 0.92rem; }
+
+      /* ---------- voting ---------- */
+      .votes { display: inline-flex; gap: 0.45rem; align-items: center; }
+      .votebtn {
+        display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.5rem;
+        border-radius: 999px; border: 2px solid var(--line); background: var(--paper);
+        font-weight: 800; padding: 0.3rem 0.8rem; font-size: 0.95rem;
+      }
+      .votebtn .n { font-variant-numeric: tabular-nums; }
+      .votebtn.up.active { background: var(--green); border-color: var(--green); color: #fff; }
+      .votebtn.down.active { background: var(--red); border-color: var(--red-deep); color: #fff; }
+      .votebtn:disabled { opacity: 0.5; cursor: wait; }
+      .votes.big .votebtn { min-height: 3rem; font-size: 1.05rem; padding: 0.45rem 1.1rem; }
+
+      /* ---------- detail ---------- */
+      .backlink { display: inline-flex; align-items: center; min-height: 2.25rem; font-weight: 800; text-decoration: none; margin-bottom: 0.6rem; }
+      .detail-head { display: flex; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; }
+      .detail-head h2 { font-size: clamp(2rem, 7vw, 2.9rem); color: var(--green-deep); flex: 1; min-width: 200px; }
+      .gearbtn {
+        border: 2px solid var(--line); background: var(--paper); border-radius: 999px;
+        width: 3rem; height: 3rem; font-size: 1.35rem; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .gearbtn:hover { border-color: var(--gold); }
+      .detail-card { padding: 1.2rem 1.25rem; margin-top: 1rem; }
+      .detail-card h3 { font-size: 1.55rem; color: var(--red); margin-bottom: 0.45rem; }
+      .detail-card ol, .detail-card ul { margin: 0.3rem 0 0; padding-left: 1.4rem; }
+      .detail-card li { margin: 0.35rem 0; }
+      .hostrow { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+      .hostrow select { flex: 1; min-width: 180px; }
+      select, input[type="text"], input[type="number"], textarea {
+        background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 0.5rem 0.7rem; width: 100%;
+      }
+      select:focus, input:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+      .mat-item { border-top: 1.5px dashed var(--line); padding: 0.85rem 0; }
+      .mat-item:first-of-type { border-top: none; }
+      .mat-item .itemname { font-weight: 800; margin-bottom: 0.45rem; }
+      .mat-item .itemname .badge { font-size: 0.78rem; font-weight: 800; border-radius: 999px; padding: 0.12rem 0.6rem; margin-left: 0.45rem; vertical-align: middle; }
+      .badge.have { background: var(--green-soft); color: var(--green-deep); }
+      .badge.bringing { background: var(--gold-soft); color: #6d5410; }
+      .badge.buying { background: var(--red-soft); color: var(--red-deep); }
+      @media (prefers-color-scheme: dark) { .badge.bringing { color: var(--gold-soft); } }
+      .mat-controls { display: grid; gap: 0.5rem; }
+      @media (min-width: 640px) { .mat-controls { grid-template-columns: 1.2fr 1fr 1fr auto; align-items: end; } }
+      .mat-controls label { font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); display: block; margin-bottom: 0.2rem; }
+      .mat-controls .hidden { display: none; }
+
+      /* ---------- teams ---------- */
+      .teamgrid { display: grid; gap: 1rem; margin-top: 1rem; }
+      @media (min-width: 720px) { .teamgrid { grid-template-columns: repeat(2, 1fr); } }
+      .teamcard { padding: 1.05rem 1.1rem; }
+      .teamcard h3 { font-size: 1.6rem; color: var(--green-deep); }
+      .teamhead { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .teamhead h3 { flex: 1; min-width: 120px; }
+      .iconbtn {
+        border: 1.5px solid var(--line); background: var(--paper); border-radius: 10px;
+        min-width: 2.5rem; min-height: 2.5rem; font-size: 1rem; padding: 0.3rem 0.6rem; font-weight: 700;
+      }
+      .iconbtn.danger { color: var(--red); border-color: var(--red-soft); }
+      .member { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0; border-top: 1.5px dashed var(--line); flex-wrap: wrap; }
+      .member .pname { font-weight: 800; flex: 1; min-width: 90px; }
+      .member select { width: auto; flex: 1; min-width: 130px; }
+      .inlineform { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+      .inlineform input { flex: 1; min-width: 160px; width: auto; }
+      .panel { padding: 1.1rem 1.15rem; margin-top: 1rem; }
+      .panel h3 { font-size: 1.55rem; color: var(--green-deep); margin-bottom: 0.5rem; }
+      .rename-row { display: flex; gap: 0.5rem; flex: 1; min-width: 200px; }
+      .rename-row input { flex: 1; width: auto; }
+
+      /* ---------- modal ---------- */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(20, 16, 6, 0.55); z-index: 60;
+        display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 1rem 0.6rem 2rem;
+      }
+      .overlay.open { display: flex; }
+      .modal {
+        background: var(--paper); border-radius: 16px; border: 2px solid var(--gold);
+        max-width: 620px; width: 100%; padding: 1.3rem 1.25rem 1.4rem; box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      }
+      .modal h3 { font-size: 1.8rem; color: var(--green-deep); margin-bottom: 0.6rem; }
+      .modal .actions { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1.1rem; }
+      .field { margin-bottom: 0.85rem; }
+      .field label { display: block; font-weight: 800; font-size: 0.9rem; margin-bottom: 0.25rem; }
+      .field .hint { font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; }
+      .field textarea { min-height: 4.2rem; resize: vertical; }
+      .field textarea.tall { min-height: 6rem; }
+      .dangerzone { border-top: 2px dashed var(--red-soft); margin-top: 1.2rem; padding-top: 1rem; }
+
+      /* ---------- toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%) translateY(20px);
+        background: var(--green-deep); color: #fdf6dd; font-weight: 800; padding: 0.65rem 1.2rem;
+        border-radius: 999px; border: 2px solid var(--gold); opacity: 0; pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80; max-width: 92vw; text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .toast.err { background: var(--red-deep); }
+      .empty { text-align: center; padding: 2rem 1rem; color: var(--ink-soft); font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <nav class="topnav" aria-label="Main">
+      <a class="brand" href="#/"><span class="flake">❄</span> Reindeer Games</a>
+      <a class="navlink" data-nav="welcome" href="#/">Welcome</a>
+      <a class="navlink" data-nav="games" href="#/games">Games</a>
+      <a class="navlink" data-nav="teams" href="#/teams">Teams &amp; People</a>
+    </nav>
+
+    <main id="app">
+      <div class="statebox" id="boot">
+        <div class="big">❄</div>
+        <h2 style="font-size:2rem; color:var(--green-deep); margin-top:0.6rem;">Loading the games…</h2>
+        <p class="muted">Fetching the latest list from Santa's workshop.</p>
+      </div>
+    </main>
+
+    <!-- generic modal mount -->
+    <div class="overlay" id="overlay"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+      var API = "https://script.google.com/macros/s/AKfycbxWGo3K4_-mnLQfFsOYS4XPj11Yt1oSdfZEIr3_R17Zid98Xh0EQgOLYld521p3PF4/exec";
+
+      var state = null;        // {games, people, teams} from the API
+      var loadError = false;
+      var voteLocks = {};      // game_id -> true while a vote POST is in flight
+      var busy = false;        // a non-vote write is in flight
+
+      /* ---------- my votes (per-device hint) ---------- */
+      var myVotes = {};
+      try { myVotes = JSON.parse(localStorage.getItem("rg2-votes") || "{}") || {}; } catch (e) { myVotes = {}; }
+      function saveMyVotes() { try { localStorage.setItem("rg2-votes", JSON.stringify(myVotes)); } catch (e) {} }
+
+      /* ---------- helpers ---------- */
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function $(sel, root) { return (root || document).querySelector(sel); }
+      function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+      function personName(id) {
+        if (!state || !id) return "";
+        for (var i = 0; i < state.people.length; i++) if (state.people[i].id === id) return state.people[i].name;
+        return "";
+      }
+      function personTeamId(personId) {
+        if (!state) return "";
+        for (var i = 0; i < state.teams.length; i++) {
+          if (state.teams[i].member_person_ids.indexOf(personId) !== -1) return state.teams[i].id;
+        }
+        return "";
+      }
+      function sortedCount(game) {
+        var ms = game.material_status || {};
+        var n = 0;
+        (game.equipment || []).forEach(function (item) {
+          var e = ms[item];
+          if (e && e.status && e.status !== "not_sorted") n++;
+        });
+        return n;
+      }
+      var toastTimer = null;
+      function toast(msg, isErr) {
+        var t = $("#toast");
+        t.textContent = msg;
+        t.className = "toast show" + (isErr ? " err" : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.className = "toast"; }, 2600);
+      }
+
+      /* ---------- API ---------- */
+      function fetchState() {
+        return fetch(API, { method: "GET" }).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(function (data) {
+          if (!data || !data.ok || !data.state) throw new Error("Bad response");
+          state = data.state;
+          loadError = false;
+          return state;
+        });
+      }
+      function post(action, params) {
+        var body = { action: action };
+        Object.keys(params || {}).forEach(function (k) { body[k] = params[k]; });
+        return fetch(API, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body)
+        }).then(function () {
+          // Apps Script writes can lag a beat behind the redirect; give it a moment.
+          return new Promise(function (res) { setTimeout(res, 500); });
+        }).then(fetchState);
+      }
+      // Run a write, re-render, and toast. Returns a promise.
+      function write(action, params, okMsg) {
+        if (busy) return Promise.resolve();
+        busy = true;
+        return post(action, params).then(function () {
+          busy = false;
+          render();
+          if (okMsg) toast(okMsg);
+        }).catch(function () {
+          busy = false;
+          render();
+          toast("Hmm — that didn't reach the North Pole. Check your connection and try again.", true);
+        });
+      }
+
+      /* ---------- routing ---------- */
+      function route() {
+        var h = location.hash || "#/";
+        var parts = h.replace(/^#\/?/, "").split("/");
+        if (parts[0] === "games") return { name: "games" };
+        if (parts[0] === "game" && parts[1]) return { name: "game", id: decodeURIComponent(parts[1]) };
+        if (parts[0] === "teams") return { name: "teams" };
+        return { name: "welcome" };
+      }
+      window.addEventListener("hashchange", render);
+
+      function setNav(r) {
+        $all(".navlink").forEach(function (a) {
+          var key = a.getAttribute("data-nav");
+          var active = (r.name === key) || (r.name === "game" && key === "games");
+          a.classList.toggle("active", active);
+        });
+      }
+
+      /* ---------- render root ---------- */
+      function render() {
+        var app = $("#app");
+        if (!state) {
+          if (loadError) {
+            app.innerHTML =
+              '<div class="statebox"><div style="font-size:3rem;">🦌</div>' +
+              '<h2 style="font-size:2rem; color:var(--red); margin-top:0.5rem;">Oh no — the sleigh lost signal</h2>' +
+              '<p class="muted">We couldn\'t reach the games list. Check your connection and try again.</p>' +
+              '<p style="margin-top:1rem;"><button class="btn red" id="retryBtn">Try again</button></p></div>';
+            $("#retryBtn").addEventListener("click", boot);
+          }
+          return;
+        }
+        var r = route();
+        setNav(r);
+        if (r.name === "welcome") renderWelcome(app);
+        else if (r.name === "games") renderGames(app);
+        else if (r.name === "game") renderDetail(app, r.id);
+        else if (r.name === "teams") renderTeams(app);
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- voting UI ---------- */
+      function voteButtonsHTML(game, big) {
+        var mine = myVotes[game.id] || null;
+        var locked = voteLocks[game.id] ? " disabled" : "";
+        return '<span class="votes' + (big ? " big" : "") + '">' +
+          '<button type="button" class="votebtn up' + (mine === "up" ? " active" : "") + '" data-vote="up" data-game="' + esc(game.id) + '"' + locked + ' aria-label="Vote up ' + esc(game.name) + '">👍 <span class="n">' + (game.upvotes || 0) + '</span></button>' +
+          '<button type="button" class="votebtn down' + (mine === "down" ? " active" : "") + '" data-vote="down" data-game="' + esc(game.id) + '"' + locked + ' aria-label="Vote down ' + esc(game.name) + '">👎 <span class="n">' + (game.downvotes || 0) + '</span></button>' +
+          '</span>';
+      }
+      function bindVotes(root) {
+        $all("[data-vote]", root).forEach(function (btn) {
+          btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var gid = btn.getAttribute("data-game");
+            var dir = btn.getAttribute("data-vote");
+            if (voteLocks[gid]) return;
+            var prev = myVotes[gid] || null;
+            var next = (prev === dir) ? null : dir;
+            if (next) myVotes[gid] = next; else delete myVotes[gid];
+            saveMyVotes();
+            voteLocks[gid] = true;
+            render();
+            post("vote", { game_id: gid, prev: prev, next: next }).then(function () {
+              delete voteLocks[gid];
+              render();
+            }).catch(function () {
+              delete voteLocks[gid];
+              render();
+              toast("That vote didn't save — try again.", true);
+            });
+          });
+        });
+      }
+
+      /* ---------- welcome ---------- */
+      function renderWelcome(app) {
+        var flakes = "";
+        var chars = ["❄", "❅", "❆"];
+        for (var i = 0; i < 16; i++) {
+          var left = (i * 6.3 + 2) % 100;
+          var size = 0.7 + ((i * 37) % 10) / 9;
+          var dur = 7 + ((i * 53) % 8);
+          var delay = -((i * 29) % 9);
+          flakes += '<span style="left:' + left + '%; font-size:' + size.toFixed(2) + 'rem; animation-duration:' + dur + 's; animation-delay:' + delay + 's;">' + chars[i % 3] + '</span>';
+        }
+        var totalVotes = state.games.reduce(function (a, g) { return a + (g.upvotes || 0) + (g.downvotes || 0); }, 0);
+        app.innerHTML =
+          '<section class="hero"><div class="snow">' + flakes + '</div>' +
+          '<div style="font-size:2rem;">🦌 🎄 🦌</div>' +
+          '<h1>Reindeer Games</h1>' +
+          '<p class="sub">Welcome to the family Christmas games night! Browse the games, vote for the ones you want to play, claim your materials, and get your team together — Dasher, Dancer, and bragging rights are all on the line.</p>' +
+          '<div class="cta">' +
+          '<a class="btn red" href="#/games">🎲 See the games</a>' +
+          '<a class="btn gold" href="#/teams">👥 Teams &amp; People</a>' +
+          '</div></section>' +
+          '<div class="howgrid">' +
+          '<div class="card howcard"><div class="icon">👍👎</div><h3>Vote for your favourites</h3><p>Tap the thumbs on any game to vote it up or down. Tap the same thumb again to take your vote back, or tap the other one to switch sides. The counts are shared — everyone with the link sees the same tally.</p></div>' +
+          '<div class="card howcard"><div class="icon">🎁</div><h3>Sort the materials</h3><p>Open a game and mark each item on its equipment list: already have it, someone\'s bringing it, or someone\'s buying it. When every item is sorted, the game is ready to roll.</p></div>' +
+          '<div class="card howcard"><div class="icon">🏆</div><h3>Join a team</h3><p>Head to Teams &amp; People to add your name and join a team — or start a new one. Hosts are picked from the same list of people, so make sure you\'re on it!</p></div>' +
+          '</div>' +
+          '<div class="card welcome-note"><h3>Tonight\'s line-up</h3>' +
+          '<p>There are <strong>' + state.games.length + ' games</strong> on the list and <strong>' + totalVotes + ' votes</strong> cast so far. ' +
+          (state.teams.length ? 'Teams so far: <strong>' + state.teams.map(function (t) { return esc(t.name); }).join("</strong>, <strong>") + '</strong>. ' : '') +
+          'New ideas welcome — anyone can add a game from the Games page.</p></div>';
+      }
+
+      /* ---------- games list ---------- */
+      function renderGames(app) {
+        var anyVotes = state.games.some(function (g) { return (g.upvotes || 0) + (g.downvotes || 0) > 0; });
+        var html = '<div class="listhead"><div><h2 class="section-title">The Games <span class="flake">❄</span></h2>' +
+          '<p class="muted" style="margin:0;">' + state.games.length + ' games — tap a card for directions, rules and materials.</p></div>' +
+          '<div class="spacer"></div>' +
+          (anyVotes ? '<button class="btn ghost small" id="resetVotesBtn">Reset all votes to zero</button>' : '') +
+          '<button class="btn" id="addGameBtn">＋ Add game</button></div>';
+        if (!state.games.length) {
+          html += '<div class="card empty">No games yet — be the first to add one!</div>';
+        } else {
+          html += '<div class="gamegrid">';
+          state.games.forEach(function (g) {
+            var sc = sortedCount(g), total = (g.equipment || []).length;
+            var pct = total ? Math.round((sc / total) * 100) : 100;
+            var host = personName(g.host_person_id);
+            html += '<article class="card gamecard" data-open="' + esc(g.id) + '" tabindex="0" role="button" aria-label="Open ' + esc(g.name) + '">' +
+              '<h3>' + esc(g.name) + '</h3>' +
+              '<p class="blurb" style="margin:0;">' + esc(g.blurb) + '</p>' +
+              '<div class="meta"><span>⏱ ' + esc(g.duration_minutes) + ' min</span><span>👥 ' + esc(g.players) + ' players</span>' +
+              (g.vibe ? '<span class="vibe">' + esc(g.vibe) + '</span>' : '') + '</div>' +
+              (host ? '<div class="hostline">🎤 Hosted by <span class="who">' + esc(host) + '</span></div>' : '') +
+              '<div><div class="matline">Materials: ' + sc + ' of ' + total + ' sorted</div>' +
+              '<div class="matbar"><i style="width:' + pct + '%"></i></div></div>' +
+              '<div class="cardfoot">' + voteButtonsHTML(g, false) + '<span class="open">Details →</span></div>' +
+              '</article>';
+          });
+          html += '</div>';
+        }
+        app.innerHTML = html;
+        bindVotes(app);
+        $all("[data-open]", app).forEach(function (card) {
+          function go() { location.hash = "#/game/" + encodeURIComponent(card.getAttribute("data-open")); }
+          card.addEventListener("click", go);
+          card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        });
+        $("#addGameBtn").addEventListener("click", function () { openGameForm(null); });
+        var rv = $("#resetVotesBtn");
+        if (rv) rv.addEventListener("click", function () {
+          openConfirm("Reset all votes?", "This sets every game's upvotes and downvotes back to zero for everyone. It can't be undone.", "Reset all votes", function () {
+            return write("resetAllVotes", {}, "All votes reset to zero.");
+          });
+        });
+      }
+
+      /* ---------- game detail ---------- */
+      function findGame(id) {
+        for (var i = 0; i < state.games.length; i++) if (state.games[i].id === id) return state.games[i];
+        return null;
+      }
+      var STATUS_LABELS = { not_sorted: "Not sorted yet", have: "Already have it", bringing: "Someone's bringing it", buying: "Someone's buying it" };
+
+      function renderDetail(app, id) {
+        var g = findGame(id);
+        if (!g) {
+          app.innerHTML = '<a class="backlink" href="#/games">← Back to games</a><div class="card empty">That game isn\'t on the list anymore.</div>';
+          return;
+        }
+        var host = personName(g.host_person_id);
+        var sc = sortedCount(g), total = (g.equipment || []).length;
+
+        var peopleOpts = '<option value="">— No host yet —</option>' + state.people.map(function (p) {
+          return '<option value="' + esc(p.id) + '"' + (p.id === g.host_person_id ? " selected" : "") + '>' + esc(p.name) + '</option>';
+        }).join("");
+
+        var matHTML = "";
+        (g.equipment || []).forEach(function (item, idx) {
+          var e = (g.material_status || {})[item] || { status: "not_sorted", name: "", ship_to: "" };
+          var st = e.status || "not_sorted";
+          var badge = st !== "not_sorted" ? '<span class="badge ' + st + '">' + esc(STATUS_LABELS[st]) + '</span>' : "";
+          var detail = "";
+          if (st === "bringing" && e.name) detail = ' <span class="muted">— ' + esc(e.name) + '</span>';
+          if (st === "buying" && e.name) detail = ' <span class="muted">— ' + esc(e.name) + (e.ship_to ? ', shipping to ' + esc(e.ship_to) : '') + '</span>';
+          matHTML += '<div class="mat-item" data-mat="' + idx + '">' +
+            '<div class="itemname">' + esc(item) + badge + detail + '</div>' +
+            '<div class="mat-controls">' +
+            '<div><label for="ms-status-' + idx + '">Status</label><select id="ms-status-' + idx + '" data-ms="status">' +
+            Object.keys(STATUS_LABELS).map(function (k) { return '<option value="' + k + '"' + (k === st ? " selected" : "") + '>' + STATUS_LABELS[k] + '</option>'; }).join("") +
+            '</select></div>' +
+            '<div data-ms-name-wrap><label for="ms-name-' + idx + '">Who</label><input type="text" id="ms-name-' + idx + '" data-ms="name" value="' + esc(e.name || "") + '" placeholder="Name" /></div>' +
+            '<div data-ms-ship-wrap><label for="ms-ship-' + idx + '">Ship to</label><input type="text" id="ms-ship-' + idx + '" data-ms="ship_to" value="' + esc(e.ship_to || "") + '" placeholder="Address / person" /></div>' +
+            '<div><button type="button" class="btn small" data-ms-save="' + idx + '">Save</button></div>' +
+            '</div></div>';
+        });
+        if (!total) matHTML = '<p class="muted" style="margin:0.3rem 0 0;">No equipment needed for this one.</p>';
+
+        function listSection(title, items, ordered) {
+          if (!items || !items.length) return "";
+          var tag = ordered ? "ol" : "ul";
+          return '<div class="card detail-card"><h3>' + title + '</h3><' + tag + '>' +
+            items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</' + tag + '></div>';
+        }
+
+        app.innerHTML =
+          '<a class="backlink" href="#/games">← Back to all games</a>' +
+          '<div class="detail-head"><h2>' + esc(g.name) + '</h2>' +
+          '<button class="gearbtn" id="editGameBtn" aria-label="Edit ' + esc(g.name) + '" title="Edit game">⚙️</button></div>' +
+          '<p style="font-size:1.08rem; margin:0.2rem 0 0;">' + esc(g.blurb) + '</p>' +
+          '<div class="meta" style="margin-top:0.5rem; font-size:0.95rem;"><span>⏱ ' + esc(g.duration_minutes) + ' min</span><span>👥 ' + esc(g.players) + ' players</span>' +
+          (g.vibe ? '<span class="vibe">' + esc(g.vibe) + '</span>' : '') + '</div>' +
+
+          '<div class="card detail-card"><h3>Your vote</h3>' +
+          '<div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">' + voteButtonsHTML(g, true) +
+          '<span class="muted">Tap again to take your vote back.</span></div></div>' +
+
+          (g.description ? '<div class="card detail-card"><h3>About this game</h3><p style="margin:0.2rem 0 0;">' + esc(g.description) + '</p></div>' : '') +
+          listSection("How to play", g.directions, true) +
+          listSection("Rules", g.rules, false) +
+          listSection("Before the party — prep", g.prep, false) +
+
+          '<div class="card detail-card"><h3>Equipment &amp; materials</h3>' +
+          '<p class="matline" style="margin-top:0;">Materials: ' + sc + ' of ' + total + ' sorted' + (total && sc === total ? ' — all set! 🎉' : '') + '</p>' +
+          matHTML + '</div>' +
+
+          '<div class="card detail-card"><h3>Host</h3>' +
+          (host ? '<p style="margin:0 0 0.6rem;">🎤 This game is hosted by <strong>' + esc(host) + '</strong>.</p>' : '<p class="muted" style="margin:0 0 0.6rem;">No host yet — fancy running this one?</p>') +
+          '<div class="hostrow"><select id="hostSelect" aria-label="Choose a host">' + peopleOpts + '</select>' +
+          '<button class="btn small" id="hostSaveBtn">Set host</button>' +
+          (g.host_person_id ? '<button class="btn ghost small" id="hostClearBtn">Clear host</button>' : '') + '</div>' +
+          (state.people.length ? '' : '<p class="muted" style="margin:0.6rem 0 0;">Nobody\'s on the people list yet — add names on the <a href="#/teams">Teams &amp; People</a> page first.</p>') +
+          '</div>';
+
+        bindVotes(app);
+
+        // material status controls
+        $all("[data-mat]", app).forEach(function (wrap) {
+          var idx = Number(wrap.getAttribute("data-mat"));
+          var item = g.equipment[idx];
+          var statusSel = $('[data-ms="status"]', wrap);
+          var nameWrap = $("[data-ms-name-wrap]", wrap);
+          var shipWrap = $("[data-ms-ship-wrap]", wrap);
+          function syncFields() {
+            var v = statusSel.value;
+            nameWrap.classList.toggle("hidden", !(v === "bringing" || v === "buying"));
+            shipWrap.classList.toggle("hidden", v !== "buying");
+            var lbl = nameWrap.querySelector("label");
+            if (lbl) lbl.textContent = v === "buying" ? "Buyer" : "Who";
+          }
+          statusSel.addEventListener("change", syncFields);
+          syncFields();
+          $('[data-ms-save]', wrap).addEventListener("click", function () {
+            var st = statusSel.value;
+            var nm = $('[data-ms="name"]', wrap).value.trim();
+            var ship = $('[data-ms="ship_to"]', wrap).value.trim();
+            write("setMaterialStatus", {
+              game_id: g.id, item: item, status: st,
+              name: (st === "bringing" || st === "buying") ? nm : "",
+              ship_to: st === "buying" ? ship : ""
+            }, "Materials updated for “" + item + "”.");
+          });
+        });
+
+        // host controls
+        $("#hostSaveBtn").addEventListener("click", function () {
+          var pid = $("#hostSelect").value;
+          if (!pid) { write("clearHost", { game_id: g.id }, "Host cleared."); }
+          else { write("setHost", { game_id: g.id, person_id: pid }, "Host set — thanks, " + personName(pid) + "!"); }
+        });
+        var hc = $("#hostClearBtn");
+        if (hc) hc.addEventListener("click", function () { write("clearHost", { game_id: g.id }, "Host cleared."); });
+
+        $("#editGameBtn").addEventListener("click", function () { openGameForm(g); });
+      }
+
+      /* ---------- teams & people ---------- */
+      function renderTeams(app) {
+        var unassigned = state.people.filter(function (p) { return !personTeamId(p.id); });
+
+        function personRow(p, fromTeamId) {
+          var others = state.teams.filter(function (t) { return t.id !== fromTeamId; });
+          var moveOpts = others.map(function (t) {
+            return '<option value="' + esc(t.id) + '">' + (fromTeamId ? "Move to " : "Add to ") + esc(t.name) + '</option>';
+          }).join("");
+          return '<div class="member"><span class="pname">' + esc(p.name) + '</span>' +
+            (moveOpts ? '<select data-move-for="' + esc(p.id) + '" data-from="' + esc(fromTeamId || "") + '" aria-label="Team for ' + esc(p.name) + '"><option value="">' + (fromTeamId ? "Move to…" : "Add to a team…") + '</option>' + moveOpts + '</select>' : '<span class="muted">No other teams yet</span>') +
+            (fromTeamId ? '<button class="iconbtn" data-remove-from-team="' + esc(fromTeamId) + '" data-person="' + esc(p.id) + '" aria-label="Remove ' + esc(p.name) + ' from team">✕</button>' : '') +
+            '</div>';
+        }
+
+        var html = '<h2 class="section-title">Teams &amp; People <span class="flake">❄</span></h2>' +
+          '<p class="muted" style="margin-top:0;">Everyone on the people list can be picked as a game host. One team per person — moving someone takes them off their old team.</p>' +
+
+          '<div class="card panel"><h3>🎅 People</h3>' +
+          '<form class="inlineform" id="addPersonForm"><input type="text" id="newPersonName" placeholder="Add a person — e.g. Aunt May" autocomplete="off" /><button class="btn" type="submit">Add person</button></form>' +
+          '<div style="margin-top:0.8rem;"><h4 style="margin:0 0 0.2rem; font-size:1rem;">Not on a team yet (' + unassigned.length + ')</h4>' +
+          (unassigned.length ? unassigned.map(function (p) { return personRow(p, ""); }).join("") : '<p class="muted" style="margin:0.3rem 0 0;">Everyone has a team. 🎉</p>') +
+          '</div></div>' +
+
+          '<div class="card panel"><h3>🦌 New team</h3>' +
+          '<form class="inlineform" id="createTeamForm"><input type="text" id="newTeamName" placeholder="Team name — e.g. Blitzen\'s Blitzers" autocomplete="off" /><button class="btn red" type="submit">Create team</button></form></div>';
+
+        if (!state.teams.length) {
+          html += '<div class="card empty" style="margin-top:1rem;">No teams yet — create the first one above!</div>';
+        } else {
+          html += '<div class="teamgrid">';
+          state.teams.forEach(function (t) {
+            var members = t.member_person_ids.map(function (pid) {
+              for (var i = 0; i < state.people.length; i++) if (state.people[i].id === pid) return state.people[i];
+              return null;
+            }).filter(Boolean);
+            html += '<div class="card teamcard"><div class="teamhead" data-team-head="' + esc(t.id) + '">' +
+              '<h3>' + esc(t.name) + '</h3>' +
+              '<button class="iconbtn" data-rename="' + esc(t.id) + '">✏️ Rename</button>' +
+              '<button class="iconbtn danger" data-delete-team="' + esc(t.id) + '">🗑 Delete</button></div>' +
+              '<p class="muted" style="margin:0.2rem 0 0.4rem;">' + members.length + (members.length === 1 ? ' player' : ' players') + '</p>' +
+              (members.length ? members.map(function (p) { return personRow(p, t.id); }).join("") : '<p class="muted" style="margin:0.2rem 0 0;">No players yet — add people from the pool above.</p>') +
+              '</div>';
+          });
+          html += '</div>';
+        }
+        app.innerHTML = html;
+
+        $("#addPersonForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = $("#newPersonName").value.trim();
+          if (!name) return;
+          write("addPerson", { name: name }, name + " added to the people list.");
+        });
+        $("#createTeamForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = $("#newTeamName").value.trim();
+          if (!name) return;
+          write("createTeam", { name: name }, "Team “" + name + "” created!");
+        });
+
+        $all("[data-move-for]", app).forEach(function (sel) {
+          sel.addEventListener("change", function () {
+            var toTeam = sel.value; if (!toTeam) return;
+            var pid = sel.getAttribute("data-move-for");
+            var from = sel.getAttribute("data-from");
+            if (from) write("movePersonBetweenTeams", { person_id: pid, from_team_id: from, to_team_id: toTeam }, personName(pid) + " moved teams.");
+            else write("addPersonToTeam", { team_id: toTeam, person_id: pid }, personName(pid) + " joined a team.");
+          });
+        });
+        $all("[data-remove-from-team]", app).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            write("removePersonFromTeam", { team_id: btn.getAttribute("data-remove-from-team"), person_id: btn.getAttribute("data-person") }, "Removed from the team.");
+          });
+        });
+        $all("[data-rename]", app).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var tid = btn.getAttribute("data-rename");
+            var team = null;
+            state.teams.forEach(function (t) { if (t.id === tid) team = t; });
+            if (!team) return;
+            var head = $('[data-team-head="' + tid + '"]', app);
+            head.innerHTML = '<span class="rename-row"><input type="text" id="renameInput" value="' + esc(team.name) + '" aria-label="New team name" />' +
+              '<button class="btn small" id="renameSave">Save</button><button class="btn ghost small" id="renameCancel">Cancel</button></span>';
+            var input = $("#renameInput"); input.focus(); input.select();
+            $("#renameSave").addEventListener("click", function () {
+              var nm = input.value.trim(); if (!nm) return;
+              write("renameTeam", { id: tid, name: nm }, "Team renamed to “" + nm + "”.");
+            });
+            $("#renameCancel").addEventListener("click", render);
+          });
+        });
+        $all("[data-delete-team]", app).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var tid = btn.getAttribute("data-delete-team");
+            var team = null;
+            state.teams.forEach(function (t) { if (t.id === tid) team = t; });
+            openConfirm("Delete team “" + (team ? team.name : "") + "”?", "The team goes away and its players become unassigned. The people themselves stay on the list.", "Delete team", function () {
+              return write("deleteTeam", { id: tid }, "Team deleted.");
+            });
+          });
+        });
+      }
+
+      /* ---------- modals ---------- */
+      var overlay = $("#overlay"), modal = $("#modal");
+      function openModal(html) { modal.innerHTML = html; overlay.classList.add("open"); }
+      function closeModal() { overlay.classList.remove("open"); modal.innerHTML = ""; }
+      overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+
+      function openConfirm(title, msg, confirmLabel, onConfirm) {
+        openModal('<h3>' + esc(title) + '</h3><p>' + esc(msg) + '</p>' +
+          '<div class="actions"><button class="btn ghost" id="cfCancel">Cancel</button>' +
+          '<button class="btn red" id="cfOk">' + esc(confirmLabel) + '</button></div>');
+        $("#cfCancel").addEventListener("click", closeModal);
+        $("#cfOk").addEventListener("click", function () {
+          var b = $("#cfOk"); b.disabled = true; b.textContent = "Working…";
+          Promise.resolve(onConfirm()).then(closeModal).catch(closeModal);
+        });
+      }
+
+      function linesToArray(text) {
+        return String(text || "").split("\n").map(function (s) { return s.trim(); }).filter(function (s) { return s.length; });
+      }
+      function arrayToLines(arr) { return (arr || []).join("\n"); }
+
+      function openGameForm(game) {
+        var isEdit = !!game;
+        var g = game || { name: "", blurb: "", description: "", directions: [], rules: [], prep: [], equipment: [], duration_minutes: 15, players: "", vibe: "", host_person_id: "" };
+        var hostField = "";
+        if (isEdit) {
+          var opts = '<option value="">— No host —</option>' + state.people.map(function (p) {
+            return '<option value="' + esc(p.id) + '"' + (p.id === g.host_person_id ? " selected" : "") + '>' + esc(p.name) + '</option>';
+          }).join("");
+          hostField = '<div class="field"><label for="gf-host">Host</label><select id="gf-host">' + opts + '</select></div>';
+        }
+        openModal(
+          '<h3>' + (isEdit ? "Edit game" : "Add a game") + ' 🎄</h3>' +
+          '<form id="gameForm">' +
+          '<div class="field"><label for="gf-name">Name *</label><input type="text" id="gf-name" required value="' + esc(g.name) + '" /></div>' +
+          '<div class="field"><label for="gf-blurb">Blurb <span class="hint">— one fun line shown on the card</span></label><input type="text" id="gf-blurb" value="' + esc(g.blurb) + '" /></div>' +
+          '<div class="field"><label for="gf-desc">Description</label><textarea id="gf-desc" class="tall">' + esc(g.description) + '</textarea></div>' +
+          '<div class="field"><label for="gf-directions">Directions <span class="hint">— one step per line, shown numbered</span></label><textarea id="gf-directions" class="tall">' + esc(arrayToLines(g.directions)) + '</textarea></div>' +
+          '<div class="field"><label for="gf-rules">Rules <span class="hint">— one per line</span></label><textarea id="gf-rules">' + esc(arrayToLines(g.rules)) + '</textarea></div>' +
+          '<div class="field"><label for="gf-prep">Prep <span class="hint">— one per line</span></label><textarea id="gf-prep">' + esc(arrayToLines(g.prep)) + '</textarea></div>' +
+          '<div class="field"><label for="gf-equipment">Equipment <span class="hint">— one item per line</span></label><textarea id="gf-equipment">' + esc(arrayToLines(g.equipment)) + '</textarea></div>' +
+          '<div class="field"><label for="gf-minutes">Time (minutes)</label><input type="number" id="gf-minutes" min="1" max="600" value="' + esc(g.duration_minutes) + '" /></div>' +
+          '<div class="field"><label for="gf-players">Players <span class="hint">— e.g. 4–20</span></label><input type="text" id="gf-players" value="' + esc(g.players) + '" /></div>' +
+          '<div class="field"><label for="gf-vibe">Vibe <span class="hint">— e.g. Silly &amp; physical</span></label><input type="text" id="gf-vibe" value="' + esc(g.vibe) + '" /></div>' +
+          hostField +
+          '<div class="actions"><button type="button" class="btn ghost" id="gfCancel">Cancel</button>' +
+          '<button type="submit" class="btn" id="gfSubmit">' + (isEdit ? "Save changes" : "Add game") + '</button></div>' +
+          '</form>' +
+          (isEdit ? '<div class="dangerzone"><p class="muted" style="margin:0 0 0.5rem;">Danger zone — deleting removes the game, its votes and its materials list for everyone.</p>' +
+            '<button type="button" class="btn red" id="gfDelete">Delete game…</button></div>' : '')
+        );
+        $("#gfCancel").addEventListener("click", closeModal);
+        $("#gameForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = $("#gf-name").value.trim();
+          if (!name) return;
+          var payload = {
+            name: name,
+            blurb: $("#gf-blurb").value.trim(),
+            description: $("#gf-desc").value.trim(),
+            directions: linesToArray($("#gf-directions").value),
+            rules: linesToArray($("#gf-rules").value),
+            prep: linesToArray($("#gf-prep").value),
+            equipment: linesToArray($("#gf-equipment").value),
+            duration_minutes: Number($("#gf-minutes").value) || 0,
+            players: $("#gf-players").value.trim(),
+            vibe: $("#gf-vibe").value.trim()
+          };
+          var btn = $("#gfSubmit"); btn.disabled = true; btn.textContent = "Saving…";
+          if (isEdit) {
+            payload.id = g.id;
+            var newHost = $("#gf-host").value;
+            post("updateGame", payload).then(function () {
+              if (newHost !== (g.host_person_id || "")) {
+                var hp = newHost ? post("setHost", { game_id: g.id, person_id: newHost }) : post("clearHost", { game_id: g.id });
+                return hp;
+              }
+            }).then(function () {
+              closeModal(); render(); toast("Game updated.");
+            }).catch(function () { closeModal(); render(); toast("That save didn't go through — try again.", true); });
+          } else {
+            post("addGame", payload).then(function () {
+              closeModal(); render(); toast("“" + name + "” added to the games!");
+            }).catch(function () { closeModal(); render(); toast("That save didn't go through — try again.", true); });
+          }
+        });
+        if (isEdit) {
+          $("#gfDelete").addEventListener("click", function () {
+            openConfirm("Delete “" + g.name + "”?", "This permanently deletes the game for everyone — votes, materials and all. There's no undo.", "Delete game", function () {
+              return post("deleteGame", { id: g.id }).then(function () {
+                location.hash = "#/games";
+                render();
+                toast("“" + g.name + "” deleted.");
+              }).catch(function () { render(); toast("Delete didn't go through — try again.", true); });
+            });
+          });
+        }
+        var first = $("#gf-name"); if (first) first.focus();
+      }
+
+      /* ---------- boot ---------- */
+      function boot() {
+        state = null; loadError = false; render();
+        $("#app").innerHTML = '<div class="statebox"><div class="big">❄</div><h2 style="font-size:2rem; color:var(--green-deep); margin-top:0.6rem;">Loading the games…</h2><p class="muted">Fetching the latest list from Santa\'s workshop.</p></div>';
+        fetchState().then(render).catch(function () { loadError = true; render(); });
+      }
+      boot();
+    </script>
+  </body>
+</html>
