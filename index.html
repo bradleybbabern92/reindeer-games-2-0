@@ -203,6 +203,13 @@
       .mat-controls label { font-size: 0.8rem; font-weight: 800; color: var(--ink-soft); display: block; margin-bottom: 0.2rem; }
       .mat-controls .hidden { display: none; }
 
+      /* ---------- game plan sections ---------- */
+      .plansection { margin-top: 1.2rem; }
+      .plansection > summary { cursor: pointer; font-size: 1.35rem; font-weight: 700; color: var(--green-deep); padding: 0.4rem 0; list-style-position: outside; }
+      .plansection > summary .count { font-size: 1rem; font-weight: 600; opacity: 0.75; }
+      .planrow { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+      .planrow label { font-weight: 600; }
+
       /* ---------- teams ---------- */
       .teamgrid { display: grid; gap: 1rem; margin-top: 1rem; }
       @media (min-width: 720px) { .teamgrid { grid-template-columns: repeat(2, 1fr); } }
@@ -476,6 +483,29 @@
       }
 
       /* ---------- games list ---------- */
+      var PLAN_LABELS = { doing: "✅ Doing it", undecided: "🤔 Not determined", not_doing: "🚫 Won't do" };
+      var sectionOpen = { doing: true, undecided: true, not_doing: false };
+      function planStatus(g) {
+        return PLAN_LABELS[g.plan_status] ? g.plan_status : "undecided";
+      }
+      function planSelectHTML(g) {
+        return '<select id="plan-' + esc(g.id) + '" data-plan-for="' + esc(g.id) + '" aria-label="Plan for ' + esc(g.name) + '">' +
+          Object.keys(PLAN_LABELS).map(function (k) {
+            return '<option value="' + k + '"' + (planStatus(g) === k ? " selected" : "") + '>' + PLAN_LABELS[k] + '</option>';
+          }).join("") + '</select>';
+      }
+      function bindPlanSelects(root) {
+        $all("[data-plan-for]", root).forEach(function (sel) {
+          sel.addEventListener("click", function (e) { e.stopPropagation(); });
+          sel.addEventListener("change", function () {
+            var gid = sel.getAttribute("data-plan-for");
+            var g = findGame(gid);
+            write("setGamePlanStatus", { game_id: gid, plan_status: sel.value },
+              "“" + (g ? g.name : "Game") + "” — " + PLAN_LABELS[sel.value] + ".");
+          });
+        });
+      }
+
       function renderGames(app) {
         var anyVotes = state.games.some(function (g) { return (g.upvotes || 0) + (g.downvotes || 0) > 0; });
         var html = '<div class="listhead"><div><h2 class="section-title">The Games <span class="flake">❄</span></h2>' +
@@ -486,8 +516,20 @@
         if (!state.games.length) {
           html += '<div class="card empty">No games yet — be the first to add one!</div>';
         } else {
+          var sections = [
+            { key: "doing", title: "✅ We're doing these" },
+            { key: "undecided", title: "🤔 Not determined yet" },
+            { key: "not_doing", title: "🚫 Won't do" }
+          ];
+          sections.forEach(function (sec) {
+          var secGames = state.games.filter(function (g) { return planStatus(g) === sec.key; });
+          html += '<details class="plansection" data-plan-section="' + sec.key + '"' + (sectionOpen[sec.key] ? ' open' : '') + '>' +
+            '<summary>' + sec.title + ' <span class="count">(' + secGames.length + ')</span></summary>';
+          if (!secGames.length) {
+            html += '<div class="card empty">No games here yet.</div>';
+          } else {
           html += '<div class="gamegrid">';
-          state.games.forEach(function (g) {
+          secGames.forEach(function (g) {
             var sc = sortedCount(g), total = (g.equipment || []).length;
             var pct = total ? Math.round((sc / total) * 100) : 100;
             var host = personName(g.host_person_id);
@@ -499,16 +541,27 @@
               (host ? '<div class="hostline">🎤 Hosted by <span class="who">' + esc(host) + '</span></div>' : '') +
               '<div><div class="matline">Materials: ' + sc + ' of ' + total + ' sorted</div>' +
               '<div class="matbar"><i style="width:' + pct + '%"></i></div></div>' +
+              '<div class="planrow"><label for="plan-' + esc(g.id) + '">Plan:</label>' + planSelectHTML(g) + '</div>' +
               '<div class="cardfoot">' + voteButtonsHTML(g, false) + '<span class="open">Details →</span></div>' +
               '</article>';
           });
           html += '</div>';
+          }
+          html += '</details>';
+          });
         }
         app.innerHTML = html;
         bindVotes(app);
+        bindPlanSelects(app);
+        $all("[data-plan-section]", app).forEach(function (d) {
+          d.addEventListener("toggle", function () { sectionOpen[d.getAttribute("data-plan-section")] = d.open; });
+        });
         $all("[data-open]", app).forEach(function (card) {
           function go() { location.hash = "#/game/" + encodeURIComponent(card.getAttribute("data-open")); }
-          card.addEventListener("click", go);
+          card.addEventListener("click", function (e) {
+            if (e.target.closest("[data-plan-for], [data-vote]")) return;
+            go();
+          });
           card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
         });
         $("#addGameBtn").addEventListener("click", function () { openGameForm(null); });
@@ -580,6 +633,9 @@
           '<div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">' + voteButtonsHTML(g, true) +
           '<span class="muted">Tap again to take your vote back.</span></div></div>' +
 
+          '<div class="card detail-card"><h3>Are we doing this one?</h3>' +
+          '<div class="planrow" style="margin-top:0;"><label for="plan-' + esc(g.id) + '">Plan:</label>' + planSelectHTML(g) + '</div></div>' +
+
           (g.description ? '<div class="card detail-card"><h3>About this game</h3><p style="margin:0.2rem 0 0;">' + esc(g.description) + '</p></div>' : '') +
           listSection("How to play", g.directions, true) +
           listSection("Rules", g.rules, false) +
@@ -598,6 +654,7 @@
           '</div>';
 
         bindVotes(app);
+        bindPlanSelects(app);
 
         // material status controls
         $all("[data-mat]", app).forEach(function (wrap) {
