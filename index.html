@@ -648,10 +648,27 @@
           var moveOpts = others.map(function (t) {
             return '<option value="' + esc(t.id) + '">' + (fromTeamId ? "Move to " : "Add to ") + esc(t.name) + '</option>';
           }).join("");
+          var sizeOpts = ["XS","S","M","L","XL","2XL","3XL"].map(function (sz) {
+            return '<option value="' + sz + '"' + (p.shirt_size === sz ? ' selected' : '') + '>' + sz + '</option>';
+          }).join("");
           return '<div class="member"><span class="pname">' + esc(p.name) + '</span>' +
+            '<select data-shirt-for="' + esc(p.id) + '" aria-label="Shirt size for ' + esc(p.name) + '"><option value="">Size…</option>' + sizeOpts + '</select>' +
             (moveOpts ? '<select data-move-for="' + esc(p.id) + '" data-from="' + esc(fromTeamId || "") + '" aria-label="Team for ' + esc(p.name) + '"><option value="">' + (fromTeamId ? "Move to…" : "Add to a team…") + '</option>' + moveOpts + '</select>' : '<span class="muted">No other teams yet</span>') +
             (fromTeamId ? '<button class="iconbtn" data-remove-from-team="' + esc(fromTeamId) + '" data-person="' + esc(p.id) + '" aria-label="Remove ' + esc(p.name) + ' from team">✕</button>' : '') +
             '</div>';
+        }
+
+        function shirtSummary(members) {
+          if (!members.length) return '';
+          var order = ["XS","S","M","L","XL","2XL","3XL"], counts = {}, missing = 0;
+          members.forEach(function (p) {
+            if (p.shirt_size && order.indexOf(p.shirt_size) !== -1) counts[p.shirt_size] = (counts[p.shirt_size] || 0) + 1;
+            else missing++;
+          });
+          var parts = order.filter(function (sz) { return counts[sz]; })
+            .map(function (sz) { return counts[sz] + ' ' + sz; });
+          if (missing) parts.push(missing + ' no size yet');
+          return '<p style="margin:0.6rem 0 0; padding-top:0.5rem; border-top:1px solid var(--border, #e5ddd0);"><strong>👕 Shirts:</strong> ' + parts.join(', ') + '</p>';
         }
 
         var html = '<h2 class="section-title">Teams &amp; People <span class="flake">❄</span></h2>' +
@@ -681,6 +698,7 @@
               '<button class="iconbtn danger" data-delete-team="' + esc(t.id) + '">🗑 Delete</button></div>' +
               '<p class="muted" style="margin:0.2rem 0 0.4rem;">' + members.length + (members.length === 1 ? ' player' : ' players') + '</p>' +
               (members.length ? members.map(function (p) { return personRow(p, t.id); }).join("") : '<p class="muted" style="margin:0.2rem 0 0;">No players yet — add people from the pool above.</p>') +
+              shirtSummary(members) +
               '</div>';
           });
           html += '</div>';
@@ -707,6 +725,13 @@
             var from = sel.getAttribute("data-from");
             if (from) write("movePersonBetweenTeams", { person_id: pid, from_team_id: from, to_team_id: toTeam }, personName(pid) + " moved teams.");
             else write("addPersonToTeam", { team_id: toTeam, person_id: pid }, personName(pid) + " joined a team.");
+          });
+        });
+        $all("[data-shirt-for]", app).forEach(function (sel) {
+          sel.addEventListener("change", function () {
+            var pid = sel.getAttribute("data-shirt-for");
+            write("setPersonShirtSize", { person_id: pid, shirt_size: sel.value },
+              personName(pid) + (sel.value ? " — shirt size " + sel.value + "." : " — shirt size cleared."));
           });
         });
         $all("[data-remove-from-team]", app).forEach(function (btn) {
